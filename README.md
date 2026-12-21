@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/nexum-logo.svg" alt="Nexum logo" width="180">
+</p>
+
 # Nexum
 
 > A lightweight, Git-inspired version control system built as a data structures project.
