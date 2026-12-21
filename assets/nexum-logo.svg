@@ -1,21 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" role="img" aria-labelledby="title">
-  <title id="title">Nexum logo</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title">
+  <title id="title">Nexum branching network logo</title>
   <defs>
-    <linearGradient id="nexum" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#6d35f5"/>
-      <stop offset="0.52" stop-color="#8298ff"/>
-      <stop offset="1" stop-color="#22c5f4"/>
+    <linearGradient id="branch" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7624f5"/>
+      <stop offset=".48" stop-color="#a7a5ff"/>
+      <stop offset="1" stop-color="#19c7f5"/>
+    </linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b58aff"/>
+      <stop offset=".5" stop-color="#f0edff"/>
+      <stop offset="1" stop-color="#78dfff"/>
     </linearGradient>
   </defs>
-  <g fill="none" stroke="url(#nexum)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M66 54 V220"/>
-    <path d="M66 54 L254 220"/>
-    <path d="M254 54 V220"/>
+  <rect width="1000" height="1000" rx="36" fill="#03040b"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="url(#branch)" stroke-width="42">
+      <path d="M500 650 C500 570 500 450 500 290"/>
+      <path d="M500 535 C450 480 380 405 330 350"/>
+      <path d="M500 535 C550 480 620 405 670 350"/>
+      <path d="M500 625 C450 575 350 555 265 515"/>
+      <path d="M500 625 C550 575 650 555 735 515"/>
+      <path d="M500 650 C470 730 365 740 300 800"/>
+      <path d="M500 650 C530 730 635 740 700 800"/>
+      <path d="M480 690 C420 710 335 690 220 790"/>
+      <path d="M520 690 C580 710 665 690 780 790"/>
+    </g>
+    <path d="M500 650 C500 550 500 420 500 290" stroke="url(#trunk)" stroke-width="42"/>
+    <path d="M500 535 C450 480 380 405 330 350" stroke="url(#trunk)" stroke-width="35"/>
+    <path d="M500 535 C550 480 620 405 670 350" stroke="url(#trunk)" stroke-width="35"/>
+    <path d="M500 625 C450 575 350 555 265 515" stroke="url(#trunk)" stroke-width="35"/>
+    <path d="M500 625 C550 575 650 555 735 515" stroke="url(#trunk)" stroke-width="35"/>
   </g>
-  <g fill="#111522" stroke="url(#nexum)" stroke-width="11">
-    <circle cx="66" cy="54" r="20"/>
-    <circle cx="254" cy="54" r="20"/>
-    <circle cx="66" cy="220" r="20"/>
-    <circle cx="254" cy="220" r="20"/>
+  <g fill="#03040b" stroke="url(#branch)" stroke-width="24">
+    <circle cx="500" cy="250" r="56"/>
+    <circle cx="330" cy="350" r="56"/>
+    <circle cx="670" cy="350" r="56"/>
+    <circle cx="265" cy="515" r="56"/>
+    <circle cx="735" cy="515" r="56"/>
   </g>
 </svg>
