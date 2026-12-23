@@ -2,79 +2,179 @@
   <img src="assets/nexum-logo.svg" alt="Nexum logo" width="180">
 </p>
 
-# Nexum
+<h1 align="center">Nexum</h1>
 
-> A lightweight, Git-inspired version control system built as a data structures project.
+<p align="center">
+  A small, Git-inspired version control engine built with Go.
+</p>
 
-Nexum explores how version control works under the hood: how file snapshots are stored, how commits form a history graph, and how branches and merges can be represented and managed.
+<p align="center">
+  <em>Explore the data structures and algorithms behind version control.</em>
+</p>
 
-The goal is to build a small, understandable version control engine that demonstrates the core ideas behind tools such as Git—not to reproduce the complete Git command set or guarantee Git repository compatibility.
+---
 
-## Project goals
+## Overview
 
-- Model file contents and directory snapshots using content-addressed objects.
-- Represent commits and their parent relationships as a directed acyclic graph (DAG).
-- Track the current revision, branches, and staged changes.
-- Implement common version-control workflows through a command-line interface.
-- Explore graph traversal, hashing, tree structures, and merge algorithms in a practical project.
+Nexum is an educational command-line version control system designed to explore the ideas behind tools such as Git. It models file snapshots, content-addressed storage, commit history, branches, and merge operations through a deliberately small and understandable implementation.
 
-## Core concepts
+The project is being developed as a data structures and algorithms mini-project. Its focus is not to recreate all of Git, but to implement a defined set of version-control workflows while making the underlying data structures and algorithms explicit.
 
-| Concept | Role in Nexum |
+> **Project status:** Initial repository setup. The architecture and feature set are planned; implementation and verified usage instructions are still in progress. The commands and capabilities below describe the target specification, not necessarily working functionality in the current repository.
+
+## Goals
+
+- Build a command-line version control tool in **Go 1.23+**.
+- Store file contents and directory snapshots as content-addressed objects.
+- Represent commit history as a directed acyclic graph (DAG).
+- Implement staging, commits, branches, history navigation, and merge workflows.
+- Apply and test graph algorithms, hashing, tree structures, heaps, stacks, and dynamic programming in a practical system.
+- Keep the implementation deterministic, modular, and testable.
+
+## Planned command set
+
+The target interface is a command named `minigit`.
+
+| Area | Commands | Purpose |
+| --- | --- | --- |
+| Repository | `init` | Initialize a repository. |
+| Working tree | `add`, `status`, `diff` | Stage changes and inspect tracked, staged, and unstaged changes. |
+| History | `commit`, `log` | Create snapshots and inspect commit history. |
+| Branching | `branch`, `checkout` | Create/list branches and switch to a branch or revision. |
+| Integration | `merge` | Combine histories using three-way merge. |
+| Commit replay | `cherry-pick`, `revert`, `rebase` | Replay or reverse changes across history. |
+| Temporary changes | `stash` | Save, list, restore, or drop a work-in-progress snapshot. |
+| History search | `bisect` | Narrow down the commit that introduced a problem. |
+
+Some commands have additional modes:
+
+- `log --order=date` and `log --order=topo` control history ordering; `log -- <path>` filters history by path.
+- `merge --squash` applies a merge result without creating a merge commit.
+- `stash list`, `stash pop`, and `stash drop [n]` manage saved work.
+- `bisect start`, `bisect good`, `bisect bad`, and `bisect reset` manage a bisect session.
+
+### Planned bonus features
+
+- Line-level diff using the **Longest Common Subsequence (LCS)** algorithm.
+- `rev-list A..B` for listing commits reachable from one revision but not the other.
+- `shortlog` for grouping commits.
+- `log --graph [--all]` for a graphical view of commit history.
+
+## Core model
+
+Nexum uses a small set of version-control primitives:
+
+| Component | Responsibility |
 | --- | --- |
-| **Blob** | Stores the contents of a file. |
-| **Tree** | Represents a directory snapshot and points to its entries. |
-| **Commit** | Records a snapshot, metadata, and parent commit reference(s). |
-| **Object store** | Persists objects and identifies them by their content hash. |
-| **Index** | Keeps track of changes prepared for the next commit. |
-| **HEAD** | Identifies the current branch or revision. |
-| **References** | Give readable names to commits, such as branch names. |
+| **Blob** | Stores the raw bytes of a file. |
+| **Tree** | Represents a directory and references its entries. |
+| **Commit** | Records a snapshot, metadata, and zero, one, or two parent commits. |
+| **Object store** | Stores objects by their SHA-256 content hash and avoids duplicate objects. |
+| **Index** | Tracks the paths and file versions staged for the next commit. |
+| **References** | Maps branch names to commits. |
+| **HEAD** | Identifies the current branch or a detached revision. |
 
-## Planned capabilities
+Repository metadata is stored in a `.minigit/` directory inside the working directory. The planned object store separates blobs, trees, and commits by type.
 
-The project specification covers the following areas. These are planned capabilities; their implementation status will be updated as development progresses.
+## Architecture
 
-- **Repository initialization** — create the internal metadata and object-storage structure.
-- **Staging and commits** — track selected changes and create snapshots.
-- **Status and history** — inspect working-tree changes and traverse commit history.
-- **Branches and checkout** — create and switch between lines of development.
-- **Merge** — combine histories and detect conflicts, including three-way merge scenarios.
-- **Stash** — temporarily save and restore uncommitted changes.
-- **Rebase** — replay commits onto a different base.
-- **Bisect** — narrow down the commit that introduced a problem by searching history.
+The codebase is organized into small Go packages with explicit dependency boundaries:
 
-See [ROADMAP.md](ROADMAP.md) for the development outline.
+```text
+cmd/minigit/       Application entry point
+internal/
+├── object/        Object types, hashing, encoding
+├── store/         Persistent object storage
+├── index/         Staging index
+├── refs/          Branch references and HEAD
+├── worktree/      Working-directory operations
+├── repo/          Repository access and snapshots
+├── graph/         Commit graph algorithms
+├── diff/          Tree and line-level differences
+├── merge/         Three-way merge engine
+├── ops/           Version-control command operations
+├── cli/           Argument parsing and command output
+└── testkit/       Test helpers and fixtures
+e2e/               End-to-end scenarios and golden test data
+docs/              Design notes and project report
+```
 
-## Design focus
+The architecture separates disk access from the algorithmic core:
 
-Nexum is intended to make the underlying data structures and algorithms visible and understandable:
+- `object` defines data types and serialization.
+- `store`, `index`, `refs`, and `worktree` handle persistence and filesystem operations.
+- `repo` acts as the gateway to repository state.
+- `graph`, `diff`, and `merge` contain focused algorithmic logic and are designed to be testable independently of disk I/O.
+- `ops` coordinates repository operations; `cli` handles user input and output.
 
-- Content-addressed object storage
-- Trees and recursive directory traversal
-- Commit graphs and DAG traversal
-- Reference and index management
-- Ancestor discovery and merge-base calculation
-- Three-way merge and conflict detection
-- History search and bisect strategies
+## Design principles
 
-## Project status
+**Content-addressed storage.** Objects are identified by SHA-256 hashes. Identical file contents are stored once, and directory trees are represented using a Merkle-tree structure.
 
-**Status: Initial setup / development in progress.**
+**Two representations of snapshots.** Trees are stored hierarchically on disk, while operations use a flat path-to-hash snapshot in memory. This keeps storage efficient while simplifying operations such as merge and rebase.
 
-The repository documentation is being established. Implementation details, supported commands, build instructions, and verified examples will be added as the codebase takes shape.
+**A shared three-way merge engine.** Merge, cherry-pick, revert, rebase, and stash restoration are designed to reuse one `ThreeWay` implementation rather than duplicate conflict logic.
 
-## Building and running
+**Plan, Verify, Apply.** Destructive operations first calculate their result, then verify conflicts and safety conditions, and only then apply changes. References are updated last so a failed operation does not leave a partially updated repository.
 
-Build and run instructions will be added once the implementation language, build system, and executable interface are in place.
+**Deterministic behavior.** Paths and serialized entries are sorted consistently. Time and author information can be controlled through the environment, making tests repeatable.
 
-## Scope
+**Testable boundaries.** The CLI is designed around `Run(args, env)`, allowing command behavior to be tested without changing the process working directory or relying on global state.
 
-Nexum is an educational, Git-inspired project. It is not intended to be a drop-in replacement for Git, and compatibility with Git repositories or Git's full command-line interface is not currently a project goal.
+## Algorithms and data structures
 
-## Contributing
+The project puts particular emphasis on:
 
-Issues, suggestions, and discussions are welcome. If you want to contribute, please describe the proposed change and its motivation before making major design changes.
+- **Hash maps** for indexes and in-memory snapshots.
+- **Merkle trees** for content-addressed directory snapshots.
+- **DAG traversal** with BFS and visited sets for ancestor discovery.
+- **Merge-base calculation** using ancestor-set intersection.
+- **Binary heaps** for topological commit ordering.
+- **Stacks** for LIFO stash behavior.
+- **Three-way merge** for combining snapshots and detecting conflicts.
+- **Dynamic programming (LCS)** for the optional line-level diff.
+- **Graph-based search** for bisecting commit history.
+
+## Technology
+
+- **Language:** Go 1.23 or later
+- **Dependencies:** Go standard library only
+- **Interface:** Command-line application
+- **Storage:** Local filesystem under `.minigit/`
+- **Testing:** Go unit tests, command-level integration tests, and end-to-end golden scenarios
+
+## Development
+
+See [ROADMAP.md](ROADMAP.md) for the planned implementation stages.
+
+The project plan also defines a collaborative workflow:
+
+- Feature branches follow `feat/<task-id>-<slug>`; fixes, tests, and documentation use `fix/`, `test/`, and `docs/` prefixes.
+- Commit messages follow `type(scope): summary`, for example `feat(merge): detect merge conflicts`.
+- Changes are intended to be reviewed through focused pull requests and tested before integration.
+
+### Build and test
+
+Build and test commands will be finalized alongside the Go module and build setup. Once the implementation is in place, the standard Go toolchain is expected to be used, including:
+
+```bash
+go test ./...
+go build ./cmd/minigit
+```
+
+These commands are included as the intended Go workflow; they are not yet verified against an implemented codebase.
+
+## Scope and limitations
+
+Nexum is intentionally smaller than Git. The current project specification does **not** include:
+
+- Remote repositories or `push` / `pull`.
+- Compatibility with Git's on-disk repository format.
+- Interactive rebase (`rebase -i`).
+- Garbage collection or branch deletion.
+- Git ignore rules, executable-bit tracking, or line-ending conversion.
+- A full replacement for Git's command-line interface.
 
 ## License
 
-No license has been specified yet. Until one is added, all rights remain with the copyright holder; do not assume the code is available for reuse, modification, or redistribution.
+No license has been selected yet. Until a license is added, all rights remain with the copyright holder.
