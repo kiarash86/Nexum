@@ -5,3 +5,7 @@
 | 2026-12-23 | Package layering and "standard library only" are checked by `internal/deps_test.go` | Runs with `go test` on every OS, no extra tools |
 | 2026-12-23 | `make dist` packs the submission with `git archive` | Only committed files: no `.git`, binaries or temporary files |
 | 2026-12-23 | Line endings are LF on every OS (`.gitattributes`) | CRLF checkouts would fail the `gofmt` check |
+| 2026-12-23 | `object.Hash` is a `[32]byte` array, not a hex string | Always a valid digest, a cheap map key, same order as hex |
+| 2026-12-23 | Path lists in shared errors are sorted and printed as `  - <path>` | Same shape as the fixed merge conflict message |
+| 2026-12-23 | `cli` will reach the error types through aliases in `ops` (task A-11) | `cli` may import only `ops` |
+| 2026-12-23 | `Encode*` and `Decode*` signatures are published now, implemented in A-05 | Others can build against the contract |
