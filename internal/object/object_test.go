@@ -1,6 +1,7 @@
 package object_test
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -65,5 +66,48 @@ func TestSnapshotPaths(t *testing.T) {
 	}
 	if got := (object.Snapshot{}).Paths(); len(got) != 0 {
 		t.Errorf("empty snapshot: Paths() = %q", got)
+	}
+}
+
+func TestSharedErrors(t *testing.T) {
+	paths := []string{"z.txt", "a/b.txt"}
+	list := ":\n  - a/b.txt\n  - z.txt"
+	tests := []struct {
+		err  error
+		want string
+	}{
+		{object.ErrNotRepository, "not a minigit repository (run 'minigit init' in the project root)"},
+		{object.UnknownRevision("x"), "unknown revision 'x'"},
+		{object.AmbiguousRevision("abcd"), "ambiguous revision 'abcd'"},
+		{object.UncommittedChanges(paths), "uncommitted changes in tracked files" + list},
+		{object.UntrackedOverwritten("checkout", paths), "untracked files would be overwritten by checkout" + list},
+		{object.Conflict("merge", paths), "merge conflict in the following files" + list + "\nMerge aborted. No changes were made."},
+		{object.Conflict("rebase", paths), "rebase conflict in the following files" + list + "\nOperation aborted. No changes were made."},
+	}
+	for _, tc := range tests {
+		var userErr *object.UserError
+		if !errors.As(tc.err, &userErr) {
+			t.Errorf("%q is not a *UserError", tc.err)
+		}
+		if got := tc.err.Error(); got != tc.want {
+			t.Errorf("message = %q, want %q", got, tc.want)
+		}
+	}
+	if !slices.Equal(paths, []string{"z.txt", "a/b.txt"}) {
+		t.Errorf("the input slice was modified: %q", paths)
+	}
+}
+
+func TestErrorKinds(t *testing.T) {
+	if !errors.Is(object.UnknownRevision("x"), object.ErrNotFound) {
+		t.Error("UnknownRevision should wrap ErrNotFound")
+	}
+	if !errors.Is(object.AmbiguousRevision("x"), object.ErrAmbiguous) {
+		t.Error("AmbiguousRevision should wrap ErrAmbiguous")
+	}
+	var usage error = &object.UsageError{Msg: "unknown flag"}
+	var userErr *object.UserError
+	if errors.As(usage, &userErr) || usage.Error() != "unknown flag" {
+		t.Error("a UsageError must stay distinct from a UserError")
 	}
 }
