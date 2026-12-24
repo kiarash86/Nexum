@@ -56,3 +56,14 @@ func TestHashZeroAndOrder(t *testing.T) {
 		t.Errorf("Compare order differs from hex order: %v", text)
 	}
 }
+
+func TestSnapshotPaths(t *testing.T) {
+	s := object.Snapshot{"b": {}, "a/b": {}, "یادداشت.txt": {}, "a.txt": {}, "README.md": {}}
+	want := []string{"README.md", "a.txt", "a/b", "b", "یادداشت.txt"}
+	if got := s.Paths(); !slices.Equal(got, want) {
+		t.Errorf("Paths() = %q, want %q", got, want)
+	}
+	if got := (object.Snapshot{}).Paths(); len(got) != 0 {
+		t.Errorf("empty snapshot: Paths() = %q", got)
+	}
+}
