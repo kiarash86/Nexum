@@ -90,3 +90,13 @@ func (r *Repo) Tick() {
 	}
 	r.SetClock(now + tickSeconds)
 }
+
+// CommitFile writes one file, stages it, commits it and ticks the clock, so
+// every commit gets its own time.
+func (r *Repo) CommitFile(name, content, msg string) {
+	r.t.Helper()
+	r.Write(name, content)
+	r.MustRun("add", name)
+	r.MustRun("commit", "-m", msg)
+	r.Tick()
+}

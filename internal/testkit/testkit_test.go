@@ -6,6 +6,18 @@ import (
 	"github.com/kiarash86/Nexum/internal/testkit"
 )
 
+func TestFiles(t *testing.T) {
+	r := testkit.New(t)
+	r.Write("a/b.txt", "one")
+	if !r.Exists("a/b.txt") || r.Read("a/b.txt") != "one" {
+		t.Fatal("the written file is not there")
+	}
+	r.Remove("a")
+	if r.Exists("a/b.txt") || r.Exists("a") {
+		t.Error("Remove left the directory behind")
+	}
+}
+
 func TestClockAndAuthor(t *testing.T) {
 	r := testkit.New(t)
 	getenv := r.Env(nil, nil).Getenv
