@@ -9,3 +9,5 @@
 | 2026-12-23 | Path lists in shared errors are sorted and printed as `  - <path>` | Same shape as the fixed merge conflict message |
 | 2026-12-23 | `cli` will reach the error types through aliases in `ops` (task A-11) | `cli` may import only `ops` |
 | 2026-12-23 | `Encode*` and `Decode*` signatures are published now, implemented in A-05 | Others can build against the contract |
+| 2026-12-24 | `cli.Env` and a minimal `cli.Run` arrive with A-04 | `testkit` needs them; A-11 adds the parser and commands |
+| 2026-12-24 | Golden files are rewritten with `go test ./internal/<package> -update` | Explicit, and limited to the package under test |
