@@ -20,7 +20,7 @@ This roadmap describes the intended implementation order. Items are goals, not c
 ## 3. Basic version-control workflow
 
 - [ ] Implement the staging index.
-- [ ] Add file staging and un-staging.
+- [ ] Add file staging.
 - [ ] Create commits from the staged snapshot.
 - [ ] Track HEAD and branch references.
 - [ ] Implement status and commit-history inspection.
@@ -42,7 +42,7 @@ This roadmap describes the intended implementation order. Items are goals, not c
 
 ## 6. Advanced history operations
 
-- [ ] Implement stash save, list, apply, and pop workflows.
+- [ ] Implement stash save, list, pop, and drop workflows.
 - [ ] Implement bisect-style history search.
 - [ ] Implement rebase by replaying commits onto a new base.
 - [ ] Add safeguards for operations that rewrite history.
