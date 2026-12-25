@@ -121,3 +121,79 @@ func TestDecodeTree_Corrupt(t *testing.T) {
 		}
 	}
 }
+
+func TestEncodeCommit_Golden(t *testing.T) {
+	root := mustHash(t, rootHash)
+	first := object.Commit{Tree: root, Author: "Ali", Time: 1768213800, Message: "Add login page"}
+	data, err := object.EncodeCommit(first)
+	checkStored(t, data, err, "tree "+rootHash+"\nauthor Ali\ntime 1768213800\n\nAdd login page", firstHash)
+
+	merge := object.Commit{
+		Tree:    root,
+		Parents: []object.Hash{mustHash(t, firstHash), mustHash(t, helloHash)},
+		Author:  "Sara Ahmadi",
+		Time:    1768213860,
+		Message: "Merge dev into main\n\nادغام تغییرات\n",
+	}
+	data, err = object.EncodeCommit(merge)
+	checkStored(t, data, err, "tree "+rootHash+"\nparent "+firstHash+"\nparent "+helloHash+
+		"\nauthor Sara Ahmadi\ntime 1768213860\n\nMerge dev into main\n\nادغام تغییرات\n", mergeHash)
+}
+
+func TestCommit_RoundTrip(t *testing.T) {
+	h := object.HashOf([]byte("hello"))
+	commits := []object.Commit{
+		{Tree: h, Author: "unknown"},
+		{Tree: h, Parents: []object.Hash{h}, Time: -1, Message: "\n\nnewlines around\n\n"},
+	}
+	for _, c := range commits {
+		data, err := object.EncodeCommit(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := object.DecodeCommit(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Tree != c.Tree || !slices.Equal(got.Parents, c.Parents) ||
+			got.Author != c.Author || got.Time != c.Time || got.Message != c.Message {
+			t.Errorf("DecodeCommit = %+v, want %+v", got, c)
+		}
+	}
+}
+
+func TestEncodeCommit_Rejects(t *testing.T) {
+	h := object.HashOf([]byte("hello"))
+	cases := map[string]object.Commit{
+		"no tree":           {},
+		"three parents":     {Tree: h, Parents: []object.Hash{h, h, h}},
+		"empty parent":      {Tree: h, Parents: []object.Hash{{}}},
+		"newline in author": {Tree: h, Author: "Ali\ntime 1"},
+	}
+	for name, c := range cases {
+		if _, err := object.EncodeCommit(c); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+func TestDecodeCommit_Corrupt(t *testing.T) {
+	tree := "tree " + rootHash + "\n"
+	rest := "author Ali\ntime 5\n\nmsg"
+	cases := map[string]string{
+		"no empty line":  tree + "author Ali\ntime 5\n",
+		"no tree":        rest,
+		"no author":      tree + "time 5\n\nmsg",
+		"wrong order":    tree + "time 5\nauthor Ali\n\nmsg",
+		"repeated field": tree + "author A\n" + rest,
+		"unknown field":  tree + "committer x\n" + rest,
+		"bad parent":     tree + "parent abc\n" + rest,
+		"padded time":    tree + "author Ali\ntime 05\n\nmsg",
+		"not a number":   tree + "author Ali\ntime soon\n\nmsg",
+	}
+	for name, data := range cases {
+		if got, err := object.DecodeCommit([]byte(data)); err == nil {
+			t.Errorf("%s: decoded as %+v", name, got)
+		}
+	}
+}

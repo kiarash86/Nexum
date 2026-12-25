@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -66,10 +67,69 @@ func DecodeTree(data []byte) (Tree, error) {
 	return t, nil
 }
 
-var errNotImplemented = errors.New("object: commit serialization is not implemented yet")
-
-// EncodeCommit returns the stored form of c.
-func EncodeCommit(c Commit) ([]byte, error) { return nil, errNotImplemented }
+// EncodeCommit returns the stored form of c:
+//
+//	tree <hash>
+//	parent <hash>        (zero, one or two lines)
+//	author <name>
+//	time <unix seconds>
+//
+//	<the message, byte for byte>
+func EncodeCommit(c Commit) ([]byte, error) {
+	switch {
+	case c.Tree.IsZero():
+		return nil, errors.New("commit without a tree")
+	case len(c.Parents) > 2:
+		return nil, fmt.Errorf("commit with %d parents", len(c.Parents))
+	case slices.ContainsFunc(c.Parents, Hash.IsZero):
+		return nil, errors.New("commit with an empty parent")
+	case strings.Contains(c.Author, "\n"):
+		return nil, fmt.Errorf("author %q contains a newline", c.Author)
+	}
+	var b bytes.Buffer
+	fmt.Fprintf(&b, "tree %s\n", c.Tree)
+	for _, p := range c.Parents {
+		fmt.Fprintf(&b, "parent %s\n", p)
+	}
+	fmt.Fprintf(&b, "author %s\ntime %d\n\n%s", c.Author, c.Time, c.Message)
+	return b.Bytes(), nil
+}
 
 // DecodeCommit parses the stored form of a commit.
-func DecodeCommit(data []byte) (Commit, error) { return Commit{}, errNotImplemented }
+func DecodeCommit(data []byte) (Commit, error) {
+	header, message, found := strings.Cut(string(data), "\n\n")
+	if !found {
+		return Commit{}, errors.New("corrupt commit: no empty line before the message")
+	}
+	c := Commit{Message: message}
+	for _, line := range strings.Split(header, "\n") {
+		key, value, _ := strings.Cut(line, " ")
+		var err error
+		switch key {
+		case "tree":
+			c.Tree, err = ParseHash(value)
+		case "parent":
+			var p Hash
+			p, err = ParseHash(value)
+			c.Parents = append(c.Parents, p)
+		case "author":
+			c.Author = value
+		case "time":
+			c.Time, err = strconv.ParseInt(value, 10, 64)
+		default:
+			err = fmt.Errorf("unknown field %q", key)
+		}
+		if err != nil {
+			return Commit{}, fmt.Errorf("corrupt commit: %w", err)
+		}
+	}
+	// This rejects missing, repeated or reordered fields.
+	again, err := EncodeCommit(c)
+	if err != nil {
+		return Commit{}, fmt.Errorf("corrupt commit: %w", err)
+	}
+	if !bytes.Equal(again, data) {
+		return Commit{}, errors.New("corrupt commit: not in its stored form")
+	}
+	return c, nil
+}
