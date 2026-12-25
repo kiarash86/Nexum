@@ -11,3 +11,6 @@
 | 2026-12-23 | `Encode*` and `Decode*` signatures are published now, implemented in A-05 | Others can build against the contract |
 | 2026-12-24 | `cli.Env` and a minimal `cli.Run` arrive with A-04 | `testkit` needs them; A-11 adds the parser and commands |
 | 2026-12-24 | Golden files are rewritten with `go test ./internal/<package> -update` | Explicit, and limited to the package under test |
+| 2026-12-24 | The commit message is stored byte for byte after the empty line, with no added newline | Decoding returns exactly what was encoded; this fixes every commit hash |
+| 2026-12-24 | `DecodeTree` and `DecodeCommit` accept only the bytes their encoder writes | Detects corrupt objects; one object never has two forms |
+| 2026-12-24 | Tree entry names `""`, `.` and `..` are refused too | A tree must never point outside its own directory |
