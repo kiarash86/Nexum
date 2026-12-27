@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/kiarash86/Nexum/internal/object"
 )
@@ -126,4 +127,43 @@ func (s *Store) Get(kind object.Kind, h object.Hash) ([]byte, error) {
 		return nil, fmt.Errorf("corrupt %s %s: content does not match its name", kind, h)
 	}
 	return data, nil
+}
+
+// MinPrefixLen is the shortest hash prefix that names a commit.
+const MinPrefixLen = 4
+
+// ResolveCommitPrefix returns the commit whose hash starts with prefix, which
+// needs at least MinPrefixLen lowercase hex characters. It returns
+// object.ErrNotFound if no commit matches and object.ErrAmbiguous if several do.
+func (s *Store) ResolveCommitPrefix(prefix string) (object.Hash, error) {
+	notFound := fmt.Errorf("commit %q: %w", prefix, object.ErrNotFound)
+	if len(prefix) < MinPrefixLen {
+		return object.Hash{}, notFound
+	}
+	dir, err := s.dir(object.KindCommit)
+	if err != nil {
+		return object.Hash{}, err
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return object.Hash{}, err
+	}
+	var matches []object.Hash
+	for _, e := range entries {
+		if !strings.HasPrefix(e.Name(), prefix) {
+			continue
+		}
+		// Other names, such as a leftover temporary file, are not commits.
+		if h, err := object.ParseHash(e.Name()); err == nil {
+			matches = append(matches, h)
+		}
+	}
+	switch len(matches) {
+	case 0:
+		return object.Hash{}, notFound
+	case 1:
+		return matches[0], nil
+	default:
+		return object.Hash{}, fmt.Errorf("commit %q: %w", prefix, object.ErrAmbiguous)
+	}
 }

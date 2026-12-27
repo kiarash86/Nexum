@@ -130,3 +130,41 @@ func TestGet_MissingAndDamaged(t *testing.T) {
 		t.Errorf("damaged object: err = %v", err)
 	}
 }
+
+// fakeCommit creates a commit file with a chosen name, as resolving a prefix
+// looks only at names.
+func fakeCommit(t *testing.T, root, name string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(root, "commits", name), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestResolveCommitPrefix(t *testing.T) {
+	s, root := newStore(t)
+	one := "abcd" + strings.Repeat("0", 60)
+	for _, name := range []string{one, "abce" + strings.Repeat("1", 60), "abce" + strings.Repeat("2", 60), "tmp-1"} {
+		fakeCommit(t, root, name)
+	}
+	for _, prefix := range []string{"abcd", "abcd000", one} {
+		if h, err := s.ResolveCommitPrefix(prefix); err != nil || h.String() != one {
+			t.Errorf("ResolveCommitPrefix(%q) = %s, %v", prefix, h, err)
+		}
+	}
+	if _, err := s.ResolveCommitPrefix("abce"); !errors.Is(err, object.ErrAmbiguous) {
+		t.Errorf("abce: err = %v, want ambiguous", err)
+	}
+	for _, prefix := range []string{"", "abc", "ABCD", "ffff", "tmp-", one + "0"} {
+		if _, err := s.ResolveCommitPrefix(prefix); !errors.Is(err, object.ErrNotFound) {
+			t.Errorf("%q: err = %v, want not found", prefix, err)
+		}
+	}
+}
+
+func TestResolveCommitPrefix_OnlyCommits(t *testing.T) {
+	s := store.New(t.TempDir())
+	h := put(t, s, object.KindBlob, "hello")
+	if _, err := s.ResolveCommitPrefix(h.String()[:8]); !errors.Is(err, object.ErrNotFound) {
+		t.Errorf("a blob was resolved as a commit: %v", err)
+	}
+}
