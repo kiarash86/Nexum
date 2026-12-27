@@ -107,3 +107,23 @@ func writeAtomic(path string, data []byte) (err error) {
 	}
 	return os.Rename(tmp.Name(), path)
 }
+
+// Get returns the bytes of an object. It returns object.ErrNotFound for a
+// missing object, and another error for a damaged one.
+func (s *Store) Get(kind object.Kind, h object.Hash) ([]byte, error) {
+	path, err := s.path(kind, h)
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("%s %s: %w", kind, h, object.ErrNotFound)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if object.HashOf(data) != h {
+		return nil, fmt.Errorf("corrupt %s %s: content does not match its name", kind, h)
+	}
+	return data, nil
+}

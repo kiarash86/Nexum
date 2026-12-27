@@ -1,6 +1,7 @@
 package store_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,5 +102,31 @@ func TestPut_Errors(t *testing.T) {
 	}
 	if _, err := store.New(root).Put(object.KindBlob, []byte("x")); err == nil {
 		t.Error("Put succeeded without a blobs folder")
+	}
+}
+
+func TestGet_ReturnsStoredBytes(t *testing.T) {
+	s, _ := newStore(t)
+	for _, kind := range []object.Kind{object.KindBlob, object.KindTree, object.KindCommit} {
+		want := "content of a " + string(kind)
+		data, err := s.Get(kind, put(t, s, kind, want))
+		if err != nil || string(data) != want {
+			t.Errorf("Get(%s) = %q, %v", kind, data, err)
+		}
+	}
+}
+
+func TestGet_MissingAndDamaged(t *testing.T) {
+	s, root := newStore(t)
+	h := object.HashOf([]byte("hello"))
+	if _, err := s.Get(object.KindBlob, h); !errors.Is(err, object.ErrNotFound) {
+		t.Errorf("missing object: err = %v", err)
+	}
+	put(t, s, object.KindBlob, "hello")
+	if err := os.WriteFile(filepath.Join(root, "blobs", h.String()), []byte("jello"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Get(object.KindBlob, h); err == nil || errors.Is(err, object.ErrNotFound) {
+		t.Errorf("damaged object: err = %v", err)
 	}
 }
