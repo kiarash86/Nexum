@@ -2,6 +2,8 @@ package testkit_test
 
 import (
 	"flag"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/kiarash86/Nexum/internal/testkit"
@@ -57,6 +59,13 @@ func TestStateDigest(t *testing.T) {
 	r.Remove("work.txt")
 	if r.StateDigest() == before {
 		t.Error("removing a file went unnoticed")
+	}
+	before = r.StateDigest()
+	if err := os.Mkdir(filepath.Join(r.Dir, "empty"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if r.StateDigest() == before {
+		t.Error("a new empty directory went unnoticed")
 	}
 }
 

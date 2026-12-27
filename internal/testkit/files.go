@@ -57,9 +57,9 @@ func (r *Repo) Exists(name string) bool {
 	return err == nil
 }
 
-// StateDigest hashes the names and contents of all files, both the working
-// files and .minigit, except the object store. A command that fails must
-// leave it unchanged.
+// StateDigest hashes the names and contents of all files and directories, both
+// the working files and .minigit, except the object store. A command that
+// fails must leave it unchanged.
 func (r *Repo) StateDigest() string {
 	r.t.Helper()
 	objects := r.path(".minigit/objects")
@@ -71,7 +71,15 @@ func (r *Repo) StateDigest() string {
 			return err
 		case d.IsDir() && path == objects:
 			return fs.SkipDir
-		case d.IsDir():
+		}
+		name, err := filepath.Rel(r.Dir, path)
+		if err != nil {
+			return err
+		}
+		name = filepath.ToSlash(name)
+		if d.IsDir() {
+			// Directories count too, so a leftover empty one is noticed.
+			fmt.Fprintf(sum, "%q dir\n", name)
 			return nil
 		}
 		var content []byte
@@ -85,13 +93,9 @@ func (r *Repo) StateDigest() string {
 		if err != nil {
 			return err
 		}
-		name, err := filepath.Rel(r.Dir, path)
-		if err != nil {
-			return err
-		}
 		// The name is quoted and the length written first, so two different
 		// sets of files can never produce the same input.
-		fmt.Fprintf(sum, "%q %v %d\n", filepath.ToSlash(name), d.Type(), len(content))
+		fmt.Fprintf(sum, "%q %v %d\n", name, d.Type(), len(content))
 		sum.Write(content)
 		return nil
 	})
