@@ -37,6 +37,7 @@ This roadmap describes the intended implementation order. Items are goals, not c
 - [ ] Find common ancestors / merge bases.
 - [ ] Implement three-way merge.
 - [ ] Detect conflicting changes.
+- [ ] Keep merge atomic: if there is any conflict, change nothing.
 - [ ] Present conflicts and support their resolution.
 - [ ] Create merge commits when appropriate.
 
