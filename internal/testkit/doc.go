@@ -1,4 +1,4 @@
 // Package testkit provides helpers for tests.
 //
-// Allowed imports: cli.
+// Allowed imports: cli, object (graph fixtures only).
 package testkit

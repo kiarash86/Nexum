@@ -14,3 +14,6 @@
 | 2026-12-24 | The commit message is stored byte for byte after the empty line, with no added newline | Decoding returns exactly what was encoded; this fixes every commit hash |
 | 2026-12-24 | `DecodeTree` and `DecodeCommit` accept only the bytes their encoder writes | Detects corrupt objects; one object never has two forms |
 | 2026-12-24 | Tree entry names `""`, `.` and `..` are refused too | A tree must never point outside its own directory |
+| 2026-12-28 | `graph.CommitSource` has one method, `Commit(Hash) (object.Commit, error)`; unknown hash wraps `object.ErrNotFound` | Smallest possible contract, easy to fake; matches `repo.Commit` |
+| 2026-12-28 | Graph fixtures are drawn from text lines (`"m 180 x y"`) and hashes come from the names | A history is readable in the test, and hashes are the same on every run |
+| 2026-12-28 | `testkit` may import `object` (graph fixtures only); it still never imports `graph` | `FakeSource` satisfies `graph.CommitSource` by shape alone, so no cycle |
