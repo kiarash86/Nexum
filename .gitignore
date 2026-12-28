@@ -1,0 +1,23 @@
+# Build outputs (the leading slash keeps cmd/minigit/ tracked)
+/minigit
+/minigit.exe
+/bin/
+/dist/
+
+# Test and coverage artifacts
+*.test
+*.out
+coverage.html
+
+# A repository created while trying the tool inside this checkout
+.minigit/
+
+# Submission archive
+gitProject*.zip
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
