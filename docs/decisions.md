@@ -14,3 +14,6 @@
 | 2026-12-24 | The commit message is stored byte for byte after the empty line, with no added newline | Decoding returns exactly what was encoded; this fixes every commit hash |
 | 2026-12-24 | `DecodeTree` and `DecodeCommit` accept only the bytes their encoder writes | Detects corrupt objects; one object never has two forms |
 | 2026-12-24 | Tree entry names `""`, `.` and `..` are refused too | A tree must never point outside its own directory |
+| 2026-12-25 | `store.Get` checks the content against the hash in the file name | A damaged object is reported, never used |
+| 2026-12-25 | `ResolveCommitPrefix` itself applies the 4-character minimum | The rule lives in one place |
+| 2026-12-25 | The store has `New` and `Init` besides the contract operations | `repo.Init` needs the object folders |
