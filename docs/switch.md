@@ -24,7 +24,7 @@ written or removed. `a.txt`, and any local change to it, is never looked at.
 func Affected(from, to object.Snapshot) []string
 
 // Checkout, switch to a commit, bisect step.
-func SwitchTo(r *repo.Repo, from, to object.Snapshot, force bool) error
+func SwitchTo(r *repo.Repo, from, to object.Snapshot, force bool, command string) error
 
 // Stash. Index and working tree become exactly `snapshot`.
 func ResetTo(r *repo.Repo, snapshot object.Snapshot) error
@@ -47,14 +47,17 @@ For each `p` in `P`, in sorted order, collect the blockers:
 |---|---|---|
 | Local change | `Index[p] != from[p]`, or `p` is in the Index and the file differs from it on disk (changed or deleted) | ignored |
 | Untracked collision | `p` is not in the Index, the file exists on disk, and `to[p]` exists | the untracked file is overwritten |
-| Shape collision | a file must become a directory (or the reverse) and another **untracked** file is in the way | **still blocked** |
+| Shape collision | a file must become a directory (or the reverse), and any existing file in the way (untracked or staged) will not be deleted by Apply | **still blocked** |
 | Missing object | a blob of `to[p]` is not in the object store | still blocked |
 
-An untracked directory is never deleted.
+An untracked directory is never deleted. Shape-collision detection must inspect the Index and
+working tree, not only untracked files under `P`: a staged path such as `a/x` also blocks a
+target file `a` when Apply will not delete `a/x`.
+
 If the blocker list is not empty, return one error with the sorted paths and change nothing:
 
 - local changes: `object.UncommittedChanges(paths)`
-- untracked collisions: `object.UntrackedOverwritten("checkout", paths)`
+- untracked and shape collisions: `object.UntrackedOverwritten(command, paths)`
 
 (If both kinds exist, report the local changes first. Decision for C to confirm.)
 
@@ -70,10 +73,14 @@ Deletes come before writes so that `a` (file) -> `a/` (directory) and back both 
 
 ## ResetTo
 
-`U = paths(Index) ∪ paths(HEAD snapshot)`. Apply stages 1-4 on `U` with target `snapshot`,
-**without Verify**: the local changes are the very thing that was saved in the stash.
-At the end the Index equals `snapshot`. A file that was only in the Index (staged add)
-is removed from the working tree.
+`U = paths(Index) ∪ paths(HEAD snapshot) ∪ paths(snapshot)`. Before applying, keep the
+shape-collision check: a tracked file that must become a directory (or the reverse) must not
+be replaced when an untracked or staged file in the way will not be deleted by Apply. This
+preflight check prevents the stash operation from stopping halfway through.
+
+Apply stages 1-4 on `U` with target `snapshot`, without checking ordinary local changes:
+the local changes are the very thing that was saved in the stash. At the end the Index equals
+`snapshot`. A file that was only in the Index (staged add) is removed from the working tree.
 
 ## Worked examples
 
