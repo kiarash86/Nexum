@@ -16,8 +16,7 @@ var _ graph.CommitSource = (*testkit.FakeSource)(nil)
 
 // visit walks every ancestor of tip once, with a manual queue and a visited
 // set, the way Ancestors will (5.1). It is the pattern for B-04.
-func visit(src graph.CommitSource, tip object.Hash) (int, error)
-{
+func visit(src graph.CommitSource, tip object.Hash) (int, error) {
 	var queue []object.Hash
 	var seen map[object.Hash]bool
 	var head int
