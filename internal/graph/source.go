@@ -18,7 +18,8 @@ import "github.com/kiarash86/Nexum/internal/object"
 //     Tests prove it with a counter (testkit.FakeSource.MostCalls).
 //  6. A source is not safe for concurrent use. The program is single-threaded.
 //
-// The interface has one method on purpose: the smaller it is, the easier it
+// The interface has one mmethod on purpose: the smaller it is, the easier it
+
 // is to fake (4.7.6, rule 9: interfaces are small and defined by the consumer).
 type CommitSource interface {
 	Commit(h object.Hash) (object.Commit, error)
