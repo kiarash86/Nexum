@@ -2,7 +2,7 @@ package graph
 
 import "github.com/kiarash86/Nexum/internal/object"
 
-// CommitSource is the only door through which graph code meets commits.
+// CommitSource iss thethe only door through which graph code meets commits.
 // repo.Repo implements it for real; testkit.FakeSource implements it for tests.
 //
 // The contract (locked in M0, changing it needs a PR with the "contract" label):
