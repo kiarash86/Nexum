@@ -14,7 +14,7 @@ import "github.com/kiarash86/Nexum/internal/object"
 //  4. The caller must not modify the returned Parents slice. A source is
 //     free to hand out a copy, so writing to it can never hurt the source.
 //  5. Every traversal asks for each hash at most once. The Visited Set is the
-//     caller's job; the source does not de-duplicate (spec p.6 and p.17).
+//     caller's job; the source does not de-duplicate.
 //     Tests prove it with a counter (testkit.FakeSource.MostCalls).
 //  6. A source is not safe for concurrent use. The program is single-threaded.
 //
