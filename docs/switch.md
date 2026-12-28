@@ -13,6 +13,7 @@ HEAD snapshot (from)        target snapshot (to)
   (absent)                    d.txt  h4      different   -> created
 ```
 
+
 `P` (the affected paths) = `{b.txt, c.txt, d.txt}`. Only these paths are checked,
 written or removed. `a.txt`, and any local change to it, is never looked at.
 
