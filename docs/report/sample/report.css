@@ -1,0 +1,36 @@
+/* Persian report style (task B-03). The same file serves the final report. */
+@page {
+  size: A4;
+  margin: 20mm 18mm;
+  @bottom-center { content: counter(page); font-size: 10pt; }
+}
+html { direction: rtl; }
+body {
+  font-family: "Vazirmatn", "Noto Naskh Arabic", "DejaVu Sans", sans-serif;
+  font-size: 11pt;
+  line-height: 1.9;
+  text-align: right;
+}
+h1.title { text-align: center; font-size: 17pt; }
+#TOC { border-bottom: 1px solid #999; margin-bottom: 1em; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #888; padding: 3px 8px; text-align: right; }
+tr, pre { break-inside: avoid; }
+h1, h2, h3 { break-after: avoid; }
+
+/* Everything that is code stays left to right, isolated from the Persian text. */
+code, pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 9.5pt;
+}
+code { overflow-wrap: anywhere; }
+pre {
+  text-align: left;
+  line-height: 1.35;
+  background: #f4f4f4;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+}
+pre code { overflow-wrap: normal; }
