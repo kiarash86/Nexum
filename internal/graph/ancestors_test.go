@@ -24,7 +24,7 @@ func sorted(f *testkit.Fixture, hs []object.Hash) string {
 	return strings.Join(names, " ")
 }
 
-/////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
 
 func TestAncestors(t *testing.T) {
 	cases := []struct {
@@ -137,30 +137,38 @@ func reach(parents [][]int, i int, seen map[int]bool) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
+// randomDAG draws commits n0..n<size-1>; parents[i] lists the parents of n<i>.
+func randomDAG(t *testing.T, rng *rand.Rand, size int) (*testkit.Fixture, [][]int) {
+	var lines []string
+
+	t.Helper()
+	parents := make([][]int, size)
+	for i := range size {
+		line := fmt.Sprintf("n%d %d", i, i)
+		if i > 0 {
+			parents[i] = append(parents[i], rng.IntN(i))
+			second := rng.IntN(i)
+			if second != parents[i][0] && rng.IntN(3) == 0 {
+				parents[i] = append(parents[i], second)
+			}
+		}
+		for _, p := range parents[i] {
+			line += fmt.Sprintf(" n%d", p)
+		}
+		lines = append(lines, line)
+	}
+	return testkit.Draw(t, lines...), parents
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
 // Random DAGs with a fixed seed: the BFS must agree with the recursion.
 func TestBetween_RandomDAG(t *testing.T) {
 	const rounds, size = 200, 30
 	rng := rand.New(rand.NewPCG(1, 2))
 
 	for round := range rounds {
-		var lines []string
-		parents := make([][]int, size)
-
-		for i := range size {
-			line := fmt.Sprintf("n%d %d", i, i)
-			if i > 0 {
-				parents[i] = append(parents[i], rng.IntN(i))
-				second := rng.IntN(i)
-				if second != parents[i][0] && rng.IntN(3) == 0 {
-					parents[i] = append(parents[i], second)
-				}
-			}
-			for _, p := range parents[i] {
-				line += fmt.Sprintf(" n%d", p)
-			}
-			lines = append(lines, line)
-		}
-		f := testkit.Draw(t, lines...)
+		f, parents := randomDAG(t, rng, size)
 		a, b := rng.IntN(size), rng.IntN(size)
 
 		inA, inB := map[int]bool{}, map[int]bool{}

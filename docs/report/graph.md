@@ -19,3 +19,12 @@
 - `IsAncestor(a, b)` walks from `b` and stops when it meets `a`.
 - Cost of each: O(V + E) time and memory in the worst case.
 - Tests: the fixtures, unknown commits, one read per commit, early stop, late meeting, and 200 random DAGs (fixed seed) compared with a recursive depth-first search.
+
+## B-05 — MergeBases
+
+- Red walks from `a`, blue from `b`, with the same `walkBoth` that `Between` uses. A commit with both colours is a common ancestor.
+- A common ancestor that is a parent of another common one is not nearest, so it is marked. The unmarked ones are the merge bases, sorted by hash.
+- Marking parents is enough: every commit on the way from one common ancestor to an older one is common too.
+- Two results mean a criss-cross history; no result means unrelated histories.
+- Cost: O(V + E) for the walks and O(k log k) to sort k bases.
+- Tests: spec p.17, criss-cross, the BFS trap, unrelated histories, unknown commits, and 300 random DAGs compared with a brute-force answer.

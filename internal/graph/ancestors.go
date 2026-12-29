@@ -91,7 +91,30 @@ func (r *reader) step(s *side) (object.Hash, error) {
 	return h, nil
 }
 
-///////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+
+// walkBoth moves the two sides in turns, one commit each, until both are done.
+func (r *reader) walkBoth(red, blue *side) error {
+	var err error
+
+	for !red.isEmpty() || !blue.isEmpty() {
+		if !red.isEmpty() {
+			_, err = r.step(red)
+			if err != nil {
+				return err
+			}
+		}
+		if !blue.isEmpty() {
+			_, err = r.step(blue)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+///////////////////////////////////////////////////////////////////////////////
 
 // Ancestors returns h and every commit reachable from it, in BFS order.
 // Time and memory: O(V + E).
@@ -155,19 +178,9 @@ func Between(src CommitSource, exclude []object.Hash, include object.Hash) ([]ob
 	r = newReader(src)
 	red = newSide(exclude...)
 	blue = newSide(include)
-	for !red.isEmpty() || !blue.isEmpty() {
-		if !red.isEmpty() {
-			_, err = r.step(red)
-			if err != nil {
-				return nil, err
-			}
-		}
-		if !blue.isEmpty() {
-			_, err = r.step(blue)
-			if err != nil {
-				return nil, err
-			}
-		}
+	err = r.walkBoth(red, blue)
+	if err != nil {
+		return nil, err
 	}
 	for _, h = range blue.queue {
 		if !red.seen[h] {
