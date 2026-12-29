@@ -17,3 +17,6 @@
 | 2026-12-28 | `graph.CommitSource` has one method, `Commit(Hash) (object.Commit, error)`; unknown hash wraps `object.ErrNotFound` | Smallest possible contract, easy to fake; matches `repo.Commit` |
 | 2026-12-28 | Graph fixtures are drawn from text lines (`"m 180 x y"`) and hashes come from the names | A history is readable in the test, and hashes are the same on every run |
 | 2026-12-28 | `testkit` may import `object` (graph fixtures only); it still never imports `graph` | `FakeSource` satisfies `graph.CommitSource` by shape alone, so no cycle |
+| 2026-12-28 | `graph.Between(src, exclude []Hash, include Hash)`: several excluded commits, one included; all walks share one visited map | Serves `rev-list`, `rebase` and `bisect` (many goods); each commit is read at most once |
+| 2026-12-28 | `Ancestors` returns a slice in BFS order, not a set | The BFS queue is already the answer; callers build a set if they need one |
+| 2026-12-28 | Report PDF: pandoc to HTML, then headless Chrome (`docs/report/sample/build.sh`); wkhtmltopdf is rejected | wkhtmltopdf overlapped and clipped Persian text on the sample page |
