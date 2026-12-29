@@ -12,7 +12,7 @@ import (
 // The fake source must satisfy the contract it stands in for.
 var _ graph.CommitSource = (*testkit.FakeSource)(nil)
 
-//////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 
 // visit walks every ancestor of tip once, with a manual queue and a visited
 // set, the way Ancestors will (5.1). It is the pattern for B-04.
