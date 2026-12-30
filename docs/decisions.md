@@ -17,3 +17,6 @@
 | 2026-12-25 | `store.Get` checks the content against the hash in the file name | A damaged object is reported, never used |
 | 2026-12-25 | `ResolveCommitPrefix` itself applies the 4-character minimum | The rule lives in one place |
 | 2026-12-25 | The store has `New` and `Init` besides the contract operations | `repo.Init` needs the object folders |
+| 2026-12-27 | `refs.Head` holds the branch and its commit; no branch means detached, no commit means unborn | One value covers the three states of the contract |
+| 2026-12-27 | Temporary ref files start with a dot | A branch name may not, so they never show up as branches |
+| 2026-12-27 | `refs.Init` creates `refs/heads` and `HEAD` | `repo.Init` needs them, like `store.Init` |
