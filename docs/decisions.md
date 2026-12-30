@@ -23,3 +23,6 @@
 | 2026-12-27 | `worktree` refuses paths that leave the root, enter `.minigit` or pass through a symlink | No command can damage the repository or write outside it |
 | 2026-12-27 | `WriteFile` replaces a symlink instead of following it | `checkout --force` must not change files outside the repository |
 | 2026-12-27 | `.minigit` is matched without case | Windows and macOS file systems ignore case |
+| 2026-12-29 | The index file starts with the line `minigit-index 1` | A version line lets the format change safely |
+| 2026-12-29 | `index.Load` accepts only the bytes that `Save` writes | A damaged index is reported, never half read |
+| 2026-12-29 | The racy rule is `Index.Unchanged` | `status` and `LocalChanges` share one implementation |
