@@ -20,7 +20,6 @@ func snap(pairs ...string) object.Snapshot {
 }
 
 func TestThreeWay_SinglePath(t *testing.T) {
-	t.Skip("remove when C-03 is implemented")
 
 	tests := []struct {
 		name                     string
@@ -63,7 +62,6 @@ func TestThreeWay_SinglePath(t *testing.T) {
 }
 
 func TestThreeWay_FileDirectoryConflict(t *testing.T) {
-	t.Skip("remove when C-03 is implemented")
 
 	_, conflicts := ThreeWay(snap(), snap("a", "X"), snap("a/b", "Y"))
 	if want := []string{"a", "a/b"}; !slices.Equal(conflicts, want) {
@@ -72,7 +70,6 @@ func TestThreeWay_FileDirectoryConflict(t *testing.T) {
 }
 
 func TestThreeWay_ConflictsSorted(t *testing.T) {
-	t.Skip("remove when C-03 is implemented")
 
 	base := snap("z.txt", "X", "a.txt", "X", "فایل.txt", "X")
 	ours := snap("z.txt", "Y", "a.txt", "Y", "فایل.txt", "Y")

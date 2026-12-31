@@ -3,6 +3,8 @@ package merge
 
 import (
 	"maps"
+	"slices"
+	"strings"
 
 	"github.com/kiarash86/Nexum/internal/object"
 )
@@ -25,7 +27,10 @@ func ThreeWay(base, ours, theirs object.Snapshot) (object.Snapshot, []string) {
 			merged[path] = hash
 		}
 	}
-	return merged, conflicts
+
+	conflicts = append(conflicts, fileDirConflicts(merged)...)
+	slices.Sort(conflicts)
+	return merged, slices.Compact(conflicts)
 }
 
 // mergeOne decides the result for one path. A zero hash means "no file".
@@ -41,4 +46,18 @@ func mergeOne(base, ours, theirs object.Hash) (result object.Hash, ok bool) {
 	default: // both changed, differently
 		return object.Hash{}, false
 	}
+}
+
+// fileDirConflicts returns the paths that need one name to be both a file
+// and a directory, such as "a" and "a/b".
+func fileDirConflicts(s object.Snapshot) []string {
+	var bad []string
+	for path := range s {
+		for i := strings.LastIndex(path, "/"); i > 0; i = strings.LastIndex(path[:i], "/") {
+			if _, isFile := s[path[:i]]; isFile {
+				bad = append(bad, path, path[:i])
+			}
+		}
+	}
+	return bad
 }
