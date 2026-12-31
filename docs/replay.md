@@ -1,30 +1,30 @@
-# درایور بازپخش (C-02)
+# Replay driver (C-02)
 
-`Replay` تابع `ThreeWay` را اجرا می‌کند. در صورت تعارض خطا برمی‌گرداند و چیزی نوشته نمی‌شود.
+`Replay` runs `ThreeWay`. On conflict it returns an error and writes nothing.
 
-## امضای پیشنهادی (نیازمند توافق با A)
+## Proposed signatures (to be agreed with A)
 
 - `Replay(command string, base, ours, theirs object.Snapshot) (object.Snapshot, error)`
-  - خطای تعارض با `object.Conflict(command, paths)` ساخته می‌شود.
+  - The conflict error is built with `object.Conflict(command, paths)`.
 - `NewCommit(r, snap, parents, message) (object.Hash, error)`
-  - درخت را با `BuildTree` می‌سازد و نویسنده و زمان را از محیط می‌خواند.
-  - شاخه و HEAD را تغییر نمی‌دهد.
+  - Builds the tree with `BuildTree`; reads author and time from the environment.
+  - Does not move any branch or HEAD.
 
-## ورودی‌های هر دستور
+## Inputs per command
 
-| دستور | base | ours | theirs | والدهای Commit | پیام |
+| Command | base | ours | theirs | Commit parents | Message |
 |---|---|---|---|---|---|
-| merge | Merge Base | HEAD | شاخه‌ی دیگر | HEAD، شاخه‌ی دیگر | `Merge <other> into <current>` |
-| merge --squash | Merge Base | HEAD | شاخه‌ی دیگر | بدون Commit | - |
-| cherry-pick C | والد C | HEAD | C | HEAD | پیام C |
-| revert C | C | HEAD | والد C | HEAD | `Revert <پیام C>` |
-| rebase (هر c) | والد c | آخرین Commit بازپخش‌شده | c | آخرین Commit بازپخش‌شده | پیام c |
-| stash pop | پایه‌ی stash | HEAD | Snapshot stash | بدون Commit | - |
+| merge | merge base | HEAD | other branch | HEAD, other | `Merge <other> into <current>` |
+| merge --squash | merge base | HEAD | other branch | no commit | - |
+| cherry-pick C | parent of C | HEAD | C | HEAD | message of C |
+| revert C | C | HEAD | parent of C | HEAD | `Revert <message of C>` |
+| rebase (each c) | parent of c | last replayed commit | c | last replayed commit | message of c |
+| stash pop | stash base | HEAD | stash snapshot | no commit | - |
 
-## قواعد
+## Rules
 
-- والدِ Commit ریشه، Snapshot تهی است.
-- ترتیب: Plan، Verify، Apply؛ شاخه یا HEAD در آخر نوشته می‌شود.
-- cherry-pick و revert با نتیجه‌ی برابر HEAD، Commit نمی‌سازند.
-- rebase از Commit بدون تغییر رد می‌شود و در اولین تعارض کامل متوقف می‌شود.
-- stash pop در صورت تعارض، ورودی را در پشته نگه می‌دارد.
+- The parent of a root commit is an empty snapshot.
+- Order: plan, verify, apply; the branch or HEAD is written last.
+- cherry-pick and revert create no commit if the result equals HEAD.
+- rebase skips unchanged commits and stops completely on the first conflict.
+- stash pop keeps the entry on the stack if there is a conflict.
