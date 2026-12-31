@@ -26,3 +26,6 @@
 | 2026-12-29 | The index file starts with the line `minigit-index 1` | A version line lets the format change safely |
 | 2026-12-29 | `index.Load` accepts only the bytes that `Save` writes | A damaged index is reported, never half read |
 | 2026-12-29 | The racy rule is `Index.Unchanged` | `status` and `LocalChanges` share one implementation |
+| 2026-12-30 | `repo.Init` builds `.minigit` in a temporary folder and renames it | A failed init leaves nothing behind |
+| 2026-12-30 | `repo` also offers `Tree`, `WriteBlob`, `ReadBlob`, `LoadIndex`, `SaveIndex` and `Head` | `ops` may not import the storage packages |
+| 2026-12-30 | A tracked file replaced by a symlink or folder counts as deleted | The working files listing holds only regular files |
