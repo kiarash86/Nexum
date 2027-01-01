@@ -1,4 +1,4 @@
-# Decisions
+﻿# Decisions
 
 | Date | Decision | Reason |
 | --- | --- | --- |
@@ -17,3 +17,6 @@
 | 2026-12-25 | `store.Get` checks the content against the hash in the file name | A damaged object is reported, never used |
 | 2026-12-25 | `ResolveCommitPrefix` itself applies the 4-character minimum | The rule lives in one place |
 | 2026-12-25 | The store has `New` and `Init` besides the contract operations | `repo.Init` needs the object folders |
+| 2026-12-28 | `graph.CommitSource` has one method, `Commit(Hash) (object.Commit, error)`; unknown hash wraps `object.ErrNotFound` | Smallest possible contract, easy to fake; matches `repo.Commit` |
+| 2026-12-28 | Graph fixtures are drawn from text lines (`"m 180 x y"`) and hashes come from the names | A history is readable in the test, and hashes are the same on every run |
+| 2026-12-28 | `testkit` may import `object` (graph fixtures only); it still never imports `graph` | `FakeSource` satisfies `graph.CommitSource` by shape alone, so no cycle |
