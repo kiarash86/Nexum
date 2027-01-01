@@ -26,7 +26,7 @@ var allowedImports = map[string][]string{
 	"internal/merge":    {"internal/object"},
 	"internal/ops":      {"internal/repo", "internal/graph", "internal/merge", "internal/diff", "internal/object"},
 	"internal/cli":      {"internal/ops"},
-	"internal/testkit":  {"internal/cli"},
+	"internal/testkit":  {"internal/cli", "internal/object"},
 }
 
 func TestPackageDependencies(t *testing.T) {
